@@ -36,10 +36,10 @@ try{
   }
   async function evaluate(expression){
     const result=await cdp('Runtime.evaluate',{expression,returnByValue:true});
-    if(result.exceptionDetails)throw Error(result.exceptionDetails.text);
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   }
-  const mode=()=>evaluate("document.querySelector('#mode').textContent");
+  const mode=()=>evaluate("document.querySelector('#mode')?.textContent");
   async function tapSelector(selector){
     const {x,y}=await evaluate("(()=>{const r=document.querySelector('"+selector+"').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
