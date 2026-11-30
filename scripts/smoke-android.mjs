@@ -1,0 +1,68 @@
+// Exercise the installed APK through its debug WebView and Android lifecycle.
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8'}).trim();
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(read,description) {
+  for(let i=0;i<100;i++){const value=await read();if(value)return value;await wait(150);}
+  throw Error('Timed out waiting for '+description);
+}
+const pkg='com.horistum.catchmyecho';
+adb('install','-r','build/catch-my-echo-0.1.0-debug.apk');
+adb('shell','am','force-stop',pkg);
+const launch=()=>adb('shell','am','start','-W','-n',pkg+'/.GameActivity');
+launch();
+const pid=adb('shell','pidof',pkg);
+const port=adb('forward','tcp:0','localabstract:webview_devtools_remote_'+pid);
+let socket;
+try{
+  const tab=await until(async()=>{
+    try{return (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(t=>t.url==='https://game.local/index.html');}catch{return null;}
+  },'local game page');
+  socket=new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
+  let id=0;
+  const pending=new Map();
+  socket.onmessage=event=>{
+    const response=JSON.parse(event.data);const callback=pending.get(response.id);
+    if(callback){pending.delete(response.id);callback(response);}
+  };
+  async function cdp(method,params){
+    const seq=++id;
+    const p=new Promise(resolve=>pending.set(seq,resolve));
+    socket.send(JSON.stringify({id:seq,method,params}));
+    const reply=await p;
+    if(reply.error)throw Error(reply.error.message);return reply.result;
+  }
+  async function evaluate(expression){
+    const result=await cdp('Runtime.evaluate',{expression,returnByValue:true});
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.text);
+    return result.result.value;
+  }
+  const mode=()=>evaluate("document.querySelector('#mode').textContent");
+  async function tap(id){
+    const {x,y}=await evaluate("(()=>{const r=document.getElementById('"+id+"').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
+    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await until(async()=>await mode()==='Survey','first room');
+  await tap('primary');await until(async()=>await mode()==='Recording','recording');
+  const {x,y}=await evaluate("(()=>{const r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*.7};})()");
+  await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+45,y}]});
+  await wait(220);
+  await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tap('primary');await until(async()=>await mode()==='Route saved','sealed take');
+  await tap('primary');await until(async()=>await mode()==='Playback','playback');
+  adb('shell','input','keyevent','KEYCODE_HOME');await wait(400);launch();
+  await until(()=>evaluate("!document.querySelector('#veil').hidden"),'resume sheet');
+  const clock=await evaluate("document.querySelector('#clock').textContent");await wait(300);
+  assert.equal(await evaluate("document.querySelector('#clock').textContent"),clock);
+  await tap('close');
+  adb('shell','input','keyevent','KEYCODE_BACK');
+  await until(()=>evaluate("document.querySelector('#dialogTitle').textContent==='Paused' && !document.querySelector('#veil').hidden"),'system Back');
+  console.log('Installed APK passed local asset loading, touch controls, recording, playback, background pause and system Back.');
+}finally{
+  socket?.close();
+  adb('forward','--remove','tcp:'+port);
+}
