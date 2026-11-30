@@ -11,12 +11,13 @@ test('migration, persistent hints, full-run loss, and best times independent of 
   for(let i=0;i<5;i++)c.reveal();
   assert.equal(c.hintsUsed,3);c.visit(0);assert.equal(c.hintsUsed,0);c.visit(2);
   const restored=new Campaign(rooms,c.snapshot());assert.equal(restored.hintsUsed,3);
-  restored.win(8);assert.ok(restored.visit(3));assert.equal(restored.hintsUsed,0);
+  restored.win(8,12);assert.ok(restored.visit(3));assert.equal(restored.hintsUsed,0);
+  for(let i=0;i<3;i++){restored.lose('gap');assert.equal(restored.index,3);restored.beginAttempt();}
   restored.lose('gap');assert.equal(restored.index,0);assert.equal(restored.hintsUsed,0);
   assert.equal(restored.visit(1),false);assert.equal(restored.best.pulse,8);
   const after=new Campaign(rooms,restored.snapshot(),{relay:1},2);
   assert.equal(after.loss,'gap');assert.equal(after.unlocked,0);
-  after.win(14);assert.equal(after.best.crossing,12);assert.equal(after.unlocked,1);
+  after.win(14,11);assert.equal(after.best.crossing,12);assert.equal(after.unlocked,1);
 });
 
 test('the campaign has 33 distinct layouts and 99 distinct clues per language',()=>{

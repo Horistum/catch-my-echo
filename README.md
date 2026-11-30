@@ -4,15 +4,23 @@ An offline portrait Android game. Record a short run, then play alongside the ec
 
 ## Play the campaign
 
-Download the `catch-my-echo-0.2.0-debug` artifact from the Android prototype workflow, extract the APK and install it on an Android 8.0 or newer device with an up-to-date Android System WebView. The prototype includes English and Czech. Switch language from the room menu. The 33 rooms unlock in order. Your current run, revealed hints and best times are stored on the device.
+Download the `catch-my-echo-0.3.0-debug` artifact from the Android prototype workflow, extract the APK and install it on an Android 8.0 or newer device with an up-to-date Android System WebView. The prototype includes English and Czech. Switch language from the room menu. The 33 rooms unlock in order. Your current run, revealed hints and best times are stored on the device.
 
 1. Tap **Record route**. In the first room, wait one second, then drag upwards to run toward the gap. Lift your thumb to brake on the near bank. Tap **Finish recording**.
 2. Tap **Play with echo** and move immediately. Stop just short of the edge and let the ring catch you. The path on the left also reaches the exit.
 3. In **Hold the Door**, record a wait on the diamond plate. In **Pulse Run**, combine a jump with a timed crossing past the moving hazard.
 
-A gap or hazard hit during recording or playback restarts the campaign in room 1. Best times survive and previously visited rooms must be unlocked again. Closing the app keeps your current room. Each room has three progressively more detailed hints per run. Open Hints, then explicitly reveal one. Reopening the sheet or rereading a hint is free.
+Each room allows an initial attempt and three retries in a campaign run. A gap or hazard hit in either phase uses an attempt. On a playback retry you can keep the echo or record again. A fourth failure in that room relocks the campaign and returns to room 1. Records survive. Revisiting a room or relaunching the app keeps its retry count. Closing the app keeps your current room. Each room has three progressively more detailed hints per run. Open Hints, then explicitly reveal one. Reopening the sheet or rereading a hint is free.
 
 Orange arrow pads launch in the indicated direction. Turquoise fields pull the dot even when you lift your thumb. In some rooms a small cross opens a cracked wall for the current recording or playback. Opening a menu freezes the room clock.
+
+## Local scores
+
+Completing playback saves the most recent score, the personal best score and the fastest time for that room. The Scores sheet sums personal bests across rooms, so replaying a room can improve its contribution. Existing time-only saves retain their times. New scores start with the first measured win.
+
+Points = round(500 × shortest verified distance / actual distance + 500 × fastest verified time / actual time). A benchmark performance earns 1,000 points. Players can exceed that by finding a better route. Measure the live dot's swept distance to its exact exit contact and elapsed simulation time, including waits during the winning playback. Recording, hints and pauses are outside the measurement.
+
+The route and time targets come from separate successful replays in each room. The offline search tests alternate walking corridors on a quarter-tile grid, the secret route, timed inputs and waypoint changes, using the same physics engine as the APK. These are best-known targets, with no claim of a global continuous optimum. Run `node scripts/score-routes.mjs` to reproduce them or add `--optimize` to search for improvements.
 
 ## Develop and verify
 
@@ -20,6 +28,6 @@ The Activity serves bundled HTML, CSS and JavaScript from local assets. The APK 
 
 - Run the simulation tests with `node --test` (Node 22+).
 - To try the same controls in a browser, run `python3 -m http.server 8000 --directory app/src/main/assets` and open `http://localhost:8000`. A mouse drag or arrow keys also work.
-- To build the APK, install JDK 17+, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run `bash scripts/build-apk.sh` from the repository. The result is `build/catch-my-echo-0.2.0-debug.apk`.
+- To build the APK, install JDK 17+, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run `bash scripts/build-apk.sh` from the repository. The result is `build/catch-my-echo-0.3.0-debug.apk`.
 - With an English-language emulator running and `adb` on PATH, run `node scripts/smoke-android.mjs` to install and exercise the APK. CI runs both test suites.
 - Local debug builds reuse the SDK debug key. A fresh CI runner generates its own debug key. Android requires the same signer for an in-place update. Uninstalling a differently signed prototype clears local progress.

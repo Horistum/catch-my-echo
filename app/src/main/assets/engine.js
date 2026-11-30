@@ -22,6 +22,8 @@ export class Game {
   reset(mode) {
     this.mode = mode;
     this.tick = 0;
+    this.distance = 0;
+    this.finishTime = 0;
     this.dot = {...this.room.spawn, vx:0, vy:0};
     this.echo = null;
     this.armed = false;
@@ -45,7 +47,7 @@ export class Game {
     this.echo = {...this.room.spawn};
   }
   fail(reason) {
-    this.tape = [];
+    if (this.mode === 'record') this.tape = [];
     this.mode = 'failed';
     this.reason = reason;
   }
@@ -148,6 +150,7 @@ export class Game {
       }
       const elapsed=dt*fraction;
       now+=elapsed; d.x+=d.vx*elapsed; d.y+=d.vy*elapsed;
+      if (this.mode==='play') this.distance += Math.hypot(dx,dy)*fraction;
       if (this.mode==='record' && elapsed>EPS) path.push({t:now,x:d.x,y:d.y});
       if (this.lock>0) {
         this.lock=Math.max(0,this.lock-elapsed);
@@ -155,7 +158,7 @@ export class Game {
       }
       if (event) {
         if (event.type==='hazard' || event.type==='gap') { this.fail(event.type); return; }
-        if (event.type==='exit') { this.mode='won'; return; }
+        if (event.type==='exit') { this.finishTime=this.tick*DT+now; this.mode='won'; return; }
         if (event.type==='wall') {
           const {nx,ny}=event.data;
           const inward=d.vx*nx+d.vy*ny;

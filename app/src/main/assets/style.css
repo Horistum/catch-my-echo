@@ -42,3 +42,10 @@ h2{font-size:28px;letter-spacing:-.04em;margin-bottom:14px}.sheet p{font-size:15
 .sheet{display:flex;flex-direction:column;max-height:85vh}
 #dialogContent{overflow:auto;min-height:0}
 .sheet>.primary{flex:none}
+
+.eyebrow{display:flex;flex-wrap:wrap;gap:3px 12px}#retries{color:var(--muted);letter-spacing:.02em}
+#result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;align-items:center;margin-bottom:8px}
+#points{font-size:25px;color:var(--lime)}#scoreBest{text-align:right;font-size:14px;color:var(--violet)}
+#result span{font-size:13px;font-variant-numeric:tabular-nums}.roomrow span{text-align:right;font-size:12px}
+.score-entry{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.score-entry b{color:var(--lime)}.score-entry small{grid-column:1/-1;color:var(--muted)}
