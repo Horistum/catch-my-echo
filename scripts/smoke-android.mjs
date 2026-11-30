@@ -12,10 +12,10 @@ adb('install','-r','build/catch-my-echo-0.2.0-debug.apk');
 adb('shell','am','force-stop',pkg);
 const launch=()=>adb('shell','am','start','-W','-n',pkg+'/.GameActivity');
 launch();
-const pid=adb('shell','pidof',pkg);
-const port=adb('forward','tcp:0','localabstract:webview_devtools_remote_'+pid);
-let socket;
-try{
+let socket,port;
+async function attach(){
+  const pid=adb('shell','pidof',pkg);
+  port=adb('forward','tcp:0','localabstract:webview_devtools_remote_'+pid);
   const tab=await until(async()=>{
     try{return (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(t=>t.url==='https://game.local/index.html');}catch{return null;}
   },'local game page');
@@ -27,13 +27,16 @@ try{
     const response=JSON.parse(event.data);const callback=pending.get(response.id);
     if(callback){pending.delete(response.id);callback(response);}
   };
-  async function cdp(method,params){
+  return async function cdp(method,params){
     const seq=++id;
     const p=new Promise(resolve=>pending.set(seq,resolve));
     socket.send(JSON.stringify({id:seq,method,params}));
     const reply=await p;
     if(reply.error)throw Error(reply.error.message);return reply.result;
   }
+}
+try{
+  let cdp=await attach();
   async function evaluate(expression){
     const result=await cdp('Runtime.evaluate',{expression,returnByValue:true});
     if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
@@ -64,7 +67,11 @@ try{
   await until(()=>evaluate("document.querySelector('#dialogTitle').textContent==='Paused' && !document.querySelector('#veil').hidden"),'system Back');
   await tap('close');
   // Open room 3 with a returning 0.1 player's saved scores.
-  await evaluate("localStorage.removeItem('campaign'); localStorage.setItem('best', JSON.stringify({crossing:10,relay:11})); localStorage.setItem('room','2'); location.reload()");
+  await evaluate("localStorage.removeItem('campaign'); localStorage.setItem('best', JSON.stringify({crossing:10,relay:11})); localStorage.setItem('room','2')");
+  await wait(1200);
+  socket.close();adb('forward','--remove','tcp:'+port);
+  adb('shell','am','force-stop',pkg);launch();
+  cdp=await attach();
   await until(()=>evaluate("document.querySelector('#roomName')?.textContent==='Pulse Run'"),'legacy progress migration');
   await tap('tips');
   for(let i=1;i<=3;i++){
