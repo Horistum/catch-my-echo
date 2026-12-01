@@ -42,7 +42,7 @@ test('first room can be completed on foot and a failed recording clears the take
   g.record();run(g,1);g.finish();g.play();
   moveTo(g,.8,7.45);moveTo(g,.8,1.25);moveTo(g,4.6,1.25);assert.equal(g.mode,'won');
 });
-test('recorded input solves the gap shortcut and the final room',()=>{
+test('recorded input solves the optional echo shortcuts in rooms one and three',()=>{
   for(const room of [rooms[0],rooms[2]]){
     const g=new Game(room);jumpTake(g);
     if(room.hazards.length){
@@ -50,6 +50,28 @@ test('recorded input solves the gap shortcut and the final room',()=>{
       moveTo(g,.55,3.77);moveTo(g,.55,1.25);
     }
     moveTo(g,4.6,1.25);assert.equal(g.mode,'won');
+  }
+});
+test('room three can be walked with an idle recording across patrol phases and imprecise thumb drags',()=>{
+  const room=rooms.find(room=>room.id==='pulse');
+  const cycle=Math.round(room.hazards[0].period/DT);
+  for(const drag of [23,32,55]){
+    const across=stickVector(drag,0);
+    for(const sideways of [1.35,2.1,3.8]){
+      for(const drift of [-.07,0,.07]){
+        const up=stickVector(drag*drift,-drag);
+        for(let delay=0;delay<cycle;delay+=12){
+          const g=new Game(room);g.record();run(g,20);g.finish();g.play();
+          run(g,Math.round(sideways/(4*across.x*DT)),across.x,0);
+          run(g,delay+15);
+          run(g,Math.ceil(8/(-4*up.y*DT)),up.x,up.y);
+          run(g,20);
+          run(g,Math.ceil(5/(4*across.x*DT)),-across.x,0);
+          assert.equal(g.mode,'won',JSON.stringify({drag,sideways,drift,delay}));
+          assert.equal(g.caught,false);
+        }
+      }
+    }
   }
 });
 test('a recorded wait opens the linked door and it closes after the echo disappears',()=>{

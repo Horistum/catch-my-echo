@@ -135,6 +135,11 @@ export function paint(canvas,g,text,stick) {
   drawFloor(c);
   const room=g.room;
   for(const gap of room.gaps)drawGap(c,gap);
+  if(room.pathArrow) {
+    const {x,y}=room.pathArrow;
+    for(const offset of [-.12,.12])
+      line(c,[[x-.23,y+offset+.10],[x,y+offset-.10],[x+.23,y+offset+.10]],'#b2c8a4',.055);
+  }
   drawSpecialFloor(c,g);
   for(const wall of room.walls){c.fillStyle='#464657';c.fillRect(wall.x,wall.y,wall.w,wall.h);line(c,[[wall.x,wall.y+wall.h],[wall.x+wall.w,wall.y+wall.h]],'#868397',.05);}
   if(room.plate){

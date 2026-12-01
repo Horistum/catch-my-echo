@@ -8,7 +8,7 @@ async function until(read,description) {
   throw Error('Timed out waiting for '+description);
 }
 const pkg='com.horistum.catchmyecho';
-adb('install','-r','build/catch-my-echo-0.4.0-debug.apk');
+adb('install','-r','build/catch-my-echo-0.4.1-debug.apk');
 adb('shell','am','force-stop',pkg);
 const launch=()=>adb('shell','am','start','-W','-n',pkg+'/.GameActivity');
 launch();
@@ -83,16 +83,16 @@ try{
   assert.equal(await evaluate("document.querySelectorAll('#dialogContent p').length"),3);
   await tap('close');
   const saved=()=>evaluate("JSON.parse(localStorage.campaign)");
-  async function fall(){
-    await tap('primary');
-    await until(async()=>await mode()==='Recording','next recording');
+  async function dragUntilFall(){
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});
     await until(async()=>await mode()==='Try again','fall in room 3');
     await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   for(let failure=1;failure<=4;failure++){
-    await fall();
+    await tap('primary');
+    await until(async()=>await mode()==='Recording','next recording');
+    await dragUntilFall();
     assert.equal(await evaluate("document.querySelector('#roomName').textContent"),'Pulse Run');
     assert.equal((await saved()).offer,failure===4);
     assert.equal(await evaluate("document.querySelector('#retries').textContent"),'Retries '+Math.max(0,3-failure)+'/3');
@@ -104,7 +104,22 @@ try{
   await tap('primary');
   await until(async()=>(await saved()).bonusReady,'completed rewarded video');
   assert.equal((await saved()).used.pulse,3);assert.equal((await saved()).index,2);
-  await fall();assert.equal((await saved()).offer,true);
+  // A stationary recording and three ordinary touch drags clear room 3.
+  await tap('primary');await wait(250);await tap('primary');await tap('primary');
+  await until(async()=>await mode()==='Playback','right bank playback');
+  async function drag(dx,dy,ms){
+    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy}]});
+    await wait(ms);
+    await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await wait(180);
+  }
+  await drag(56,0,1350);await drag(-2,-56,2450);await drag(-56,0,1450);
+  await until(async()=>await mode()==='Room cleared','room 3 right bank without an echo jump');
+  assert.equal((await saved()).unlocked,3);assert.ok((await saved()).results.pulse.best.points>0);
+  // Replay down the middle to exercise the campaign restart after the bonus.
+  await tap('secondary');await until(async()=>await mode()==='Playback','room 3 replay');
+  await dragUntilFall();assert.equal((await saved()).offer,true);
   await tap('secondary');
   const state=await evaluate("JSON.parse(localStorage.getItem('campaign'))");
   assert.equal(state.index,0);assert.equal(state.unlocked,0);assert.equal(state.best.relay,11);
@@ -136,8 +151,8 @@ try{
   assert.equal(await evaluate("document.querySelector('#dialogContent li strong').textContent"),'River Echo');
   assert.equal((await saved()).book.players[0].results.crossing.best.points,score.best.points);
   await tap('close');await tap('menu');await tap('openScores');
-  assert.equal(await evaluate("document.querySelectorAll('.score-entry').length"),2);
-  console.log('APK passed touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
+  assert.equal(await evaluate("document.querySelectorAll('.score-entry').length"),3);
+  console.log('APK passed the room 3 walking route, touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
 }finally{
   socket?.close();
   adb('forward','--remove','tcp:'+port);
