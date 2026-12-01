@@ -6,6 +6,7 @@ import {targets} from './targets.js';
 import {Campaign,HINT_LIMIT,RETRY_LIMIT} from './progress.js';
 import {showScores,showNickname} from './scoreboard.js';
 import {playPilotAd} from './rewarded.js';
+import {endingFor,endingDuration} from './endings.js';
 import {paint} from './render.js';
 
 const $=id=>document.getElementById(id);
@@ -20,6 +21,12 @@ const persist=()=>save('campaign',JSON.stringify(campaign.snapshot()));
 let text=texts[lang], index=campaign.index, game=new Game(campaign.room);
 persist();
 let dialog='', stick=null, previous=null, carry=0, dirty=true;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let ending=null;
+function settleEnding(){
+  if(ending){ending.elapsed=endingDuration(ending.kind);ending.started=null;dirty=true;}
+}
+reducedMotion.addEventListener('change',event=>{if(event.matches)settleEnding();});
 let stopAd=null;
 function disposeAd(){if(stopAd){stopAd();stopAd=null;}}
 const keys=new Set();
@@ -61,6 +68,7 @@ function secondary(){
   clearInput();previous=null;carry=0;refresh();
 }
 function refresh() {
+  if(game.mode!=='won' && game.mode!=='failed')ending=null;
   document.documentElement.lang=lang;
   $('chapter').textContent=text.chapter+' '+String(index+1).padStart(2,'0')+' / '+rooms.length;
   const info=roomCopy(game.room,lang);
@@ -107,6 +115,7 @@ function updateClock(){
   $('meter').style.width=Math.min(100,n/limit*100)+'%';
 }
 function openSheet(type){
+  settleEnding();
   disposeAd();dialog=type;game.paused=true;clearInput();previous=null;carry=0;
   const content=$('dialogContent');content.replaceChildren();
   const titles={scores:text.scores,tips:text.tips,help:text.help,pause:text.pauseTitle,menu:text.menu,nickname:text.nickname,ad:text.adTitle};
@@ -181,7 +190,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{if(stick?.id===e.pointerId)stick.v=stickVector(e.clientX-stick.startX,e.clientY-stick.startY);});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(stick?.id===e.pointerId){stick=null;dirty=true;}});
-window.echoPause=()=>{if(dialog==='ad'){closeSheet();return;}if(active()&&!dialog)openSheet('pause');else clearInput();};
+window.echoPause=()=>{settleEnding();if(dialog==='ad'){closeSheet();return;}if(active()&&!dialog)openSheet('pause');else clearInput();};
 window.echoBack=()=>{if(dialog)closeSheet();else openSheet(active()?'pause':'menu');};
 window.addEventListener('blur',window.echoPause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.echoPause();});
@@ -206,6 +215,11 @@ function frame(time){
       }else if(game.reason){
         handleFailure(game.reason);
       }
+      const kind=endingFor(game.mode,game.reason,index);
+      if(kind){
+        ending={kind,started:time,elapsed:0};
+        if(reducedMotion.matches)settleEnding();
+      }
       refresh();
     }else{
       $('primary').disabled=game.mode==='record'&&!game.tape.length;
@@ -213,7 +227,12 @@ function frame(time){
     }
     dirty=true;
   } else previous=null;
-  if(dirty){paint(canvas,game,text,stick);dirty=false;}
+  if(ending && ending.started!==null){
+    ending.elapsed=(time-ending.started)/1000;
+    if(ending.elapsed>=endingDuration(ending.kind))settleEnding();
+    dirty=true;
+  }
+  if(dirty){paint(canvas,game,text,stick,ending);dirty=false;}
   requestAnimationFrame(frame);
 }
 refresh();requestAnimationFrame(frame);

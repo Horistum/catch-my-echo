@@ -27,4 +27,4 @@ fi
 "$bt/apksigner" sign --ks "$keystore" --ks-key-alias androiddebugkey --ks-pass pass:android \
   --key-pass pass:android --out "$tmp/signed.apk" "$tmp/aligned.apk"
 "$bt/apksigner" verify --verbose "$tmp/signed.apk"
-mv "$tmp/signed.apk" "$out/catch-my-echo-0.4.1-debug.apk"
+mv "$tmp/signed.apk" "$out/catch-my-echo-0.5.0-debug.apk"

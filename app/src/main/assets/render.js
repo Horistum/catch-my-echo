@@ -1,4 +1,5 @@
 import {WIDTH, HEIGHT, hazardPosition} from './rooms.js';
+import {drawEnding} from './endings.js';
 import {DT,RADIUS} from './engine.js';
 
 const lime='#dcfa87', violet='#b6a4ff', coral='#ff907f';
@@ -120,7 +121,17 @@ function drawSpecialFloor(c,g) {
     }
   }
 }
-export function paint(canvas,g,text,stick) {
+function drawDot(c,g) {
+  const d=g.dot, lift=g.air?.24*Math.sin(Math.PI*Math.max(0,Math.min(1,g.lock/(g.padFlight ? .40 : .30)))):0;
+  circle(c,d.x,d.y+.08,RADIUS+.03,'#141720');
+  const glow=c.createRadialGradient(d.x,d.y-lift,.12,d.x,d.y-lift,.53);
+  glow.addColorStop(0,'#dcfa8745');glow.addColorStop(1,'#dcfa8700');circle(c,d.x,d.y-lift,.53,glow);
+  circle(c,d.x,d.y-lift,RADIUS,lime);
+  // Two small eyes keep the hero readable even at rest.
+  const ex=Math.max(-.04,Math.min(.04,d.vx*.014)),ey=Math.max(-.04,Math.min(.04,d.vy*.014));
+  for(const off of [-.072,.072])circle(c,d.x+off+ex,d.y-lift-.035+ey,.032,'#263127');
+}
+export function paint(canvas,g,text,stick,ending=null) {
   const c=canvas.getContext('2d');
   const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,3);
   if(!width||!height) return;
@@ -165,14 +176,8 @@ export function paint(canvas,g,text,stick) {
   if(g.mode==='survey')label(c,text.start,spawn.x,spawn.y+.64,'#afbb9a');
   drawRoute(c,g);
   if(g.echo)circle(c,g.echo.x,g.echo.y,RADIUS,null,violet,.075);
-  const d=g.dot, lift=g.air?.24*Math.sin(Math.PI*Math.max(0,Math.min(1,g.lock/(g.padFlight ? .40 : .30)))):0;
-  circle(c,d.x,d.y+.08,RADIUS+.03,'#141720');
-  const glow=c.createRadialGradient(d.x,d.y-lift,.12,d.x,d.y-lift,.53);
-  glow.addColorStop(0,'#dcfa8745');glow.addColorStop(1,'#dcfa8700');circle(c,d.x,d.y-lift,.53,glow);
-  circle(c,d.x,d.y-lift,RADIUS,g.mode==='failed'?coral:lime);
-  // Two small eyes keep the hero readable even at rest.
-  const ex=Math.max(-.04,Math.min(.04,d.vx*.014)),ey=Math.max(-.04,Math.min(.04,d.vy*.014));
-  for(const off of [-.072,.072])circle(c,d.x+off+ex,d.y-lift-.035+ey,.032,'#263127');
+  if(ending)drawEnding(c,ending.kind,ending.elapsed,g.dot);
+  else drawDot(c,g);
   c.restore();c.restore();
   if(stick){circle(c,stick.x,stick.y,39,null,'#e1e0f34d',1.5);circle(c,stick.x+stick.v.x*32,stick.y+stick.v.y*32,9,'#f2f0ff55');}
 }

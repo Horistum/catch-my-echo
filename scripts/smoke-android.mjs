@@ -8,7 +8,7 @@ async function until(read,description) {
   throw Error('Timed out waiting for '+description);
 }
 const pkg='com.horistum.catchmyecho';
-adb('install','-r','build/catch-my-echo-0.4.1-debug.apk');
+adb('install','-r','build/catch-my-echo-0.5.0-debug.apk');
 adb('shell','am','force-stop',pkg);
 const launch=()=>adb('shell','am','start','-W','-n',pkg+'/.GameActivity');
 launch();
@@ -83,6 +83,18 @@ try{
   assert.equal(await evaluate("document.querySelectorAll('#dialogContent p').length"),3);
   await tap('close');
   const saved=()=>evaluate("JSON.parse(localStorage.campaign)");
+  const motion=value=>cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
+  const boardImage=()=>evaluate(`(()=>{
+    const sample=document.createElement('canvas');
+    sample.width=96;sample.height=108;
+    sample.getContext('2d').drawImage(document.querySelector('#field'),0,0,96,108);
+    return sample.toDataURL();
+  })()`);
+  async function checkMovingOutcome(){
+    const initial=await boardImage();
+    await until(async()=>await boardImage()!==initial,'animated result frames');
+  }
+  await motion('no-preference');
   async function dragUntilFall(){
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});
@@ -93,6 +105,12 @@ try{
     await tap('primary');
     await until(async()=>await mode()==='Recording','next recording');
     await dragUntilFall();
+    if(failure===1)await checkMovingOutcome();
+    if(failure===2){
+      const still=await boardImage();await wait(300);assert.equal(await boardImage(),still);
+      await motion('no-preference');
+    }
+    if(failure===1)await motion('reduce');
     assert.equal(await evaluate("document.querySelector('#roomName').textContent"),'Pulse Run');
     assert.equal((await saved()).offer,failure===4);
     assert.equal(await evaluate("document.querySelector('#retries').textContent"),'Retries '+Math.max(0,3-failure)+'/3');
@@ -144,6 +162,8 @@ try{
   assert.ok(score.last.points>0 && score.last.distance>0 && score.last.seconds>0);
   assert.equal(score.last.points,score.best.points);
   assert.equal(await evaluate("document.querySelector('#points').textContent"),score.best.points+' pts');
+  await checkMovingOutcome();
+  assert.deepEqual((await saved()).results.crossing,score);
   await tap('signResult');
   await cdp('Input.insertText',{text:'River Echo'});
   await tap('claimNickname');
@@ -152,7 +172,7 @@ try{
   assert.equal((await saved()).book.players[0].results.crossing.best.points,score.best.points);
   await tap('close');await tap('menu');await tap('openScores');
   assert.equal(await evaluate("document.querySelectorAll('.score-entry').length"),3);
-  console.log('APK passed the room 3 walking route, touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
+  console.log('APK passed the room 3 walking route, animated win and loss, reduced motion, touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
 }finally{
   socket?.close();
   adb('forward','--remove','tcp:'+port);

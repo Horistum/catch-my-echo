@@ -26,8 +26,8 @@ jobs:
       - run: bash scripts/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: catch-my-echo-0.4.1-debug
-          path: build/catch-my-echo-0.4.1-debug.apk
+          name: catch-my-echo-0.5.0-debug
+          path: build/catch-my-echo-0.5.0-debug.apk
           if-no-files-found: error
       - name: Enable emulator acceleration
         run: |
