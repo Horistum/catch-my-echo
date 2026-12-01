@@ -158,6 +158,7 @@ try{
   adb('shell','am','force-stop',pkg);launch();cdp=await attach();
   await until(()=>evaluate("document.querySelector('#roomName')?.textContent==='Pulse Run'"),'restored room after four failures');
   assert.equal(await evaluate("localStorage.endingHistory"),history);
+  await motion('no-preference');
   // Cancel a playing ad, then watch it to completion. The reward stays in room 3.
   await tap('primary');
   await until(()=>evaluate("document.querySelector('#rewardVideo')?.currentTime>0.15"),'moving ad');
