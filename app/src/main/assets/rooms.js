@@ -17,9 +17,13 @@ export const rooms = [
     plate: { x: 1.15, y: 6.55, w: 1.05, h: 1.05 }, gaps: [], hazards: []
   },
   {
-    id: 'pulse', spawn, exit,
-    walls: [], gaps: [{ x: 0, y: 4.2, w: 8, h: 0.8 }],
-    hazards: [{ x1: 1.1, x2: 6.9, y: 2.85, period: 3.6, r: 0.30 }]
+    id: 'pulse', spawn,
+    // The wider beacon can be reached along the top wall. Its southern edge
+    // stays at y=1.69 so the existing straight echo shortcut keeps its target.
+    exit: { x: exit.x, y: 0.9, r: 0.79 },
+    walls: [], gaps: [{ x: 0, y: 4.2, w: 5.2, h: 0.8 }],
+    pathArrow: { x: 6.6, y: 4.6 },
+    hazards: [{ x1: 1.1, x2: 4.5, y: 2.85, period: 4.8, r: 0.30 }]
   },
   ...extraRooms
 ];

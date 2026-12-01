@@ -7,8 +7,8 @@ const copy = {
     ['Hold the Door','The diamond and the door are connected.','Record the dot waiting on the diamond.','Stay on the plate until recording ends. During playback approach the door and cross when it opens.'],
     ['Podrž dveře','Kosočtverec na podlaze je spojený s dveřmi.','Nahraj čekání na desce s kosočtvercem.','Zůstaň na desce až do konce nahrávání. Při přehrávání čekej u dveří a projdi, jakmile se otevřou.']],
   pulse: [
-    ['Pulse Run','This gap reaches both walls. You need a fast echo.','Wait a second at the start of the recording, run north and brake before the lip.','During playback go immediately. Stop with the dot touching the lip. After the launch hug the left wall, then turn right at beacon height.'],
-    ['Mezi pulzy','Průrva sahá od stěny ke stěně. Potřebuješ rychlou ozvěnu.','Při nahrávání sekundu počkej. Pak se rozjeď nahoru a zabrzdi před krajem.','Při přehrávání vyraz hned. Zastav tak, aby se tečka dotýkala kraje. Po skoku dojeď k levé stěně, podél ní nahoru a pak doprava.']],
+    ['Pulse Run','Look for the arrows on the right bank.','The patrol turns back before the right bank. You can walk up that side at any time.','Record a short wait at the start. In playback go right to the wall, up to the top, then left to the beacon.'],
+    ['Mezi pulzy','Najdi šipky na pravém břehu.','Hlídka se obrací ještě před pravým břehem. Tudy můžeš projít kdykoli.','Nahraj krátké čekání na startu. Pak vyraz s ozvěnou doprava až ke stěně, podél ní úplně nahoru a doleva k majáku.']],
   switchback: [
     ['Switchbacks','Read each horizontal wall before moving up.','The middle wall has its opening on the right.','Pass the bottom wall on the left, the middle one on the right, then follow the right edge past the top wall.'],
     ['Serpentiny','Před každým výjezdem se podívej, kde zeď končí.','Prostřední přepážka má průchod vpravo.','Spodní zeď objeď zleva, prostřední zprava a podél pravé stěny pokračuj nad horní přepážku.']],
