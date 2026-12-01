@@ -4,7 +4,7 @@ An offline portrait Android game. Record a short run, then play alongside the ec
 
 ## Play the campaign
 
-Download the `catch-my-echo-0.5.0-debug` artifact from the Android prototype workflow, extract the APK and install it on an Android 8.0 or newer device with an up-to-date Android System WebView. The prototype includes English and Czech. Switch language from the room menu. The 33 rooms unlock in order. Your current run, revealed hints and best times are stored on the device.
+Download the `catch-my-echo-0.6.0-debug` artifact from the Android prototype workflow, extract the APK and install it on an Android 8.0 or newer device with an up-to-date Android System WebView. The prototype includes English and Czech. Switch language from the room menu. The 33 rooms unlock in order. Your current run, revealed hints and best times are stored on the device.
 
 1. Tap **Record route**. In the first room, wait one second, then drag upwards to run toward the gap. Lift your thumb to brake on the near bank. Tap **Finish recording**.
 2. Tap **Play with echo** and move immediately. Stop just short of the edge and let the ring catch you. The path on the left also reaches the exit.
@@ -14,7 +14,7 @@ Each room allows an initial attempt and three retries in a campaign run. A gap o
 
 Orange arrow pads launch in the indicated direction. Turquoise fields pull the dot even when you lift your thumb. In some rooms a small cross opens a cracked wall for the current recording or playback. Opening a menu freezes the room clock.
 
-Short cartoons play when a room ends. Wins alternate between a toy mallet gag and a duet with the echo. A fall and a patrol collision have distinct reactions. The score and next action are available immediately. Devices requesting reduced motion show the final pose.
+The dot has 50 silent cartoons lasting 1.5–2 seconds, split into 25 wins and 25 losses. Each pool plays in shuffled order and exhausts all 25 before starting a new cycle. The next cycle also avoids the most recent 12 cartoons in that pool. The device remembers both pools across app restarts and campaign resets. The score and next action are available immediately. Devices requesting reduced motion show the final pose.
 
 ## Local scores
 
@@ -32,6 +32,6 @@ The Activity serves bundled HTML, CSS and JavaScript from local assets. The APK 
 
 - Run the simulation tests with `node --test` (Node 22+).
 - To try the same controls in a browser, run `python3 -m http.server 8000 --directory app/src/main/assets` and open `http://localhost:8000`. A mouse drag or arrow keys also work.
-- To build the APK, install JDK 17+, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run `bash scripts/build-apk.sh` from the repository. The result is `build/catch-my-echo-0.5.0-debug.apk`.
+- To build the APK, install JDK 17+, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run `bash scripts/build-apk.sh` from the repository. The result is `build/catch-my-echo-0.6.0-debug.apk`.
 - With an English-language emulator running and `adb` on PATH, run `node scripts/smoke-android.mjs` to install and exercise the APK. CI runs both test suites.
 - Local debug builds reuse the SDK debug key. A fresh CI runner generates its own debug key. Android requires the same signer for an in-place update. Uninstalling a differently signed prototype clears local progress.

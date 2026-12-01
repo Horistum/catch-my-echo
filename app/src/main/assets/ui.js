@@ -6,7 +6,8 @@ import {targets} from './targets.js';
 import {Campaign,HINT_LIMIT,RETRY_LIMIT} from './progress.js';
 import {showScores,showNickname} from './scoreboard.js';
 import {playPilotAd} from './rewarded.js';
-import {endingFor,endingDuration} from './endings.js';
+import {EndingDeck} from './endingdeck.js';
+import {endingDuration} from './endings.js';
 import {paint} from './render.js';
 
 const $=id=>document.getElementById(id);
@@ -22,6 +23,7 @@ let text=texts[lang], index=campaign.index, game=new Game(campaign.room);
 persist();
 let dialog='', stick=null, previous=null, carry=0, dirty=true;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const endingDeck=new EndingDeck(readObject('endingHistory'));
 let ending=null;
 function settleEnding(){
   if(ending){ending.elapsed=endingDuration(ending.kind);ending.started=null;dirty=true;}
@@ -215,8 +217,9 @@ function frame(time){
       }else if(game.reason){
         handleFailure(game.reason);
       }
-      const kind=endingFor(game.mode,game.reason,index);
+      const kind=endingDeck.next(game.mode,game.reason);
       if(kind){
+        save('endingHistory',JSON.stringify(endingDeck.history));
         ending={kind,started:time,elapsed:0};
         if(reducedMotion.matches)settleEnding();
       }

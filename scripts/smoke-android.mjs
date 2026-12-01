@@ -10,7 +10,7 @@ async function until(read,description) {
   throw Error('Timed out waiting for '+description+' '+JSON.stringify(state));
 }
 const pkg='com.horistum.catchmyecho';
-adb('install','-r','build/catch-my-echo-0.5.0-debug.apk');
+adb('install','-r','build/catch-my-echo-0.6.0-debug.apk');
 adb('shell','am','force-stop',pkg);
 const launch=()=>adb('shell','am','start','-W','-n',pkg+'/.GameActivity');
 launch();
@@ -39,8 +39,8 @@ async function attach(){
 }
 try{
   let cdp=await attach();
-  async function evaluate(expression){
-    const result=await cdp('Runtime.evaluate',{expression,returnByValue:true});
+  async function evaluate(expression,awaitPromise=false){
+    const result=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
     if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   }
@@ -68,6 +68,25 @@ try{
     await until(async()=>await mode()==='Playback','playback');
   }
   await until(async()=>await mode()==='Survey','first room');
+  // Exercise every bundled drawing in this WebView, including props shown for
+  // only part of a gag. Each cartoon must move, be distinct and settle.
+  const cartoonCount=await evaluate(`(async()=>{
+    const {drawEnding,endings,endingDuration}=await import('./endings.js');
+    const canvas=document.createElement('canvas');canvas.width=96;canvas.height=108;
+    const ctx=canvas.getContext('2d');const signatures=new Set();
+    function frame(id,fraction){
+      ctx.setTransform(12,0,0,12,0,0);ctx.clearRect(0,0,8,9);
+      drawEnding(ctx,id,fraction*endingDuration(id),{x:4,y:4});
+      return canvas.toDataURL();
+    }
+    for(const id of [...endings.won,...endings.failed]){
+      const frames=Array.from({length:15},(_,i)=>frame(id,i/14));
+      if(new Set(frames).size<5 || frames.at(-1)!==frame(id,2))throw Error('Invalid frames: '+id);
+      signatures.add([frames[4],frames[8],frames[11]].join('|'));
+    }
+    return signatures.size;
+  })()`,true);
+  assert.equal(cartoonCount,50);
   await tap('primary');await until(async()=>await mode()==='Recording','recording');
   const {x,y}=await evaluate("(()=>{const r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*.7};})()");
   await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -130,8 +149,15 @@ try{
     if(failure===1)await motion('reduce');
     assert.equal(await evaluate("document.querySelector('#roomName').textContent"),'Pulse Run');
     assert.equal((await saved()).offer,failure===4);
+    const seen=await evaluate("JSON.parse(localStorage.endingHistory).failed.seen");
+    assert.equal(new Set(seen).size,failure);
     assert.equal(await evaluate("document.querySelector('#retries').textContent"),'Retries '+Math.max(0,3-failure)+'/3');
   }
+  const history=await evaluate("localStorage.endingHistory");
+  await wait(1200);socket.close();adb('forward','--remove','tcp:'+port);
+  adb('shell','am','force-stop',pkg);launch();cdp=await attach();
+  await until(()=>evaluate("document.querySelector('#roomName')?.textContent==='Pulse Run'"),'restored room after four failures');
+  assert.equal(await evaluate("localStorage.endingHistory"),history);
   // Cancel a playing ad, then watch it to completion. The reward stays in room 3.
   await tap('primary');
   await until(()=>evaluate("document.querySelector('#rewardVideo')?.currentTime>0.15"),'moving ad');
@@ -189,7 +215,7 @@ try{
   assert.equal((await saved()).book.players[0].results.crossing.best.points,score.best.points);
   await tap('close');await tap('menu');await tap('openScores');
   assert.equal(await evaluate("document.querySelectorAll('.score-entry').length"),3);
-  console.log('APK passed the room 3 walking route, animated win and loss, reduced motion, touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
+  console.log('APK passed all 50 distinct cartoons, restored rotation, the room 3 walking route, animated win and loss, reduced motion, touch, lifecycle, hints, retries, ad cancellation, full rewarded playback, restart and signed scores.');
 }finally{
   socket?.close();
   adb('forward','--remove','tcp:'+port);

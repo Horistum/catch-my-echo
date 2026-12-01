@@ -1,9 +1,23 @@
 // The ending uses its own clock and draws in room coordinates. Nothing here
 // advances a game tick or changes the live dot, recording, or saved result.
+import {oval,curve,sparkle,hero} from './cast.js';
+import {wins} from './wins.js';
+import {losses} from './losses.js';
+import {drawStory} from './storyboard.js';
 import {WIDTH,HEIGHT} from './rooms.js';
 
 const lime='#dcfa87', coral='#ff9d90', violet='#c5b5ff', ink='#252a36';
-const durations={mallet:2.55,duet:2.25,gap:1.55,hazard:1.65};
+const originals={
+  mallet:{duration:2,draw:(c,t)=>hammerWin(c,t*2.55/2)},
+  duet:{duration:1.85,draw:(c,t)=>echoWin(c,t*2.25/1.85)},
+  gap:{duration:1.55,draw:gapFall},hazard:{duration:1.65,draw:dizzy}
+};
+export const endings={
+  won:['mallet','duet',...Object.keys(wins)],
+  failed:['gap','hazard',...Object.keys(losses)]
+};
+const stories={...wins,...losses};
+export function endingDuration(kind){return (originals[kind]||stories[kind]).duration;}
 const tau=2*Math.PI;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 function ramp(t,start,end) {
@@ -12,45 +26,6 @@ function ramp(t,start,end) {
 }
 const hop=(t,start,end)=>Math.sin(Math.PI*clamp((t-start)/(end-start),0,1));
 
-export function endingFor(mode,reason,roomIndex) {
-  if(mode==='won')return roomIndex%2===0?'mallet':'duet';
-  if(mode==='failed' && (reason==='gap'||reason==='hazard'))return reason;
-  return null;
-}
-export function endingDuration(kind){return durations[kind];}
-
-function oval(c,x,y,rx,ry,fill) {
-  c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=fill;c.fill();
-}
-function curve(c,x,y,cx,cy,ex,ey,width,color) {
-  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(cx,cy,ex,ey);
-  c.lineCap='round';c.lineWidth=width;c.strokeStyle=color;c.stroke();
-}
-function sparkle(c,x,y,r,color) {
-  c.save();c.translate(x,y);c.beginPath();
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4, length=i%2?r*.30:r;
-    c.lineTo(Math.cos(a)*length,Math.sin(a)*length);
-  }
-  c.closePath();c.fillStyle=color;c.fill();c.restore();
-}
-
-// The origin is at the character's feet so squash and stretch hold the floor.
-function hero(c,x,feet,sx,sy,face,angle=0) {
-  c.save();c.translate(x,feet-.54*sy);c.rotate(angle);c.scale(sx,sy);
-  const happy=face==='happy', color=happy?lime:coral;
-  oval(c,0,0,.54,.54,color);
-  curve(c,-.37,-.24,-.29,-.39,-.13,-.42,.045,'#ffffffaa');
-  for(const eye of [-.18,.18]){
-    if(happy)curve(c,eye-.066,-.03,eye,-.20,eye+.066,-.03,.047,ink);
-    else oval(c,eye,-.07,.06,.10,ink);
-  }
-  if(happy){
-    curve(c,-.13,.14,0,.34,.15,.12,.045,ink);
-    for(const x of [-.32,.32])oval(c,x,.08,.08,.038,'#a5cb6a');
-  }else oval(c,.01,.17,.065,.09,ink);
-  c.restore();
-}
 function mallet(c,t) {
   if(t<.67||t>1.91)return;
   // Sit overhead for a beat, then accelerate into the squash.
@@ -121,7 +96,7 @@ function dizzy(c,t) {
 }
 
 export function drawEnding(c,kind,elapsed,dot) {
-  const end=durations[kind];
+  const end=endingDuration(kind);
   const t=clamp(elapsed,0,end);
   const focus=ramp(t,0,.32)*(1-ramp(t,end-.4,end));
   // Bring edge and corner finishes far enough into the board to see the gag.
@@ -134,9 +109,7 @@ export function drawEnding(c,kind,elapsed,dot) {
   }
   c.translate(x,y);c.scale(scale,scale);
   if(kind!=='gap')oval(c,0,.025,.56,.08,'#151823');
-  if(kind==='mallet')hammerWin(c,t);
-  else if(kind==='duet')echoWin(c,t);
-  else if(kind==='gap')gapFall(c,t);
-  else dizzy(c,t);
+  if(originals[kind])originals[kind].draw(c,t);
+  else drawStory(c,stories[kind],t/end);
   c.restore();
 }
