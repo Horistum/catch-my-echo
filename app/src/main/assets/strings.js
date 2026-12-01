@@ -1,12 +1,15 @@
 export const texts = {
   en: {
+    scores:'Scores',last:'Last run',noScores:'Finish a room to save your first score.',lastTry:'One final attempt in this room.',
+    retries:'Retries', retryHint:'Try this room again.', retryRecord:'Record again', pts:'pts',
+    route:'Route',time:'Time',tiles:'tiles',scoreLegend:'Your run / room target',total:'Sum of personal bests',
     tips:'Hints', showTip:'Reveal hint', startOver:'Start again · Room 1',
-    runEnded:'Your run starts again in room 1. Your best times are saved.',
-    genericSurvey:'Inspect the floor and record a route. A fall or hazard hit sends you back to room 1.',
+    runEnded:'Your run starts again in room 1. Your best scores and times are saved.',
+    genericSurvey:'Inspect the floor and record a route. You have three retries in each room.',
     genericPlay:'Reach the beacon. Open Hints if you want a clue for this room.', chapter:'Chamber', menu:'Rooms', help:'How to play', resume:'Continue', back:'Back',
     record:'Record route', finish:'Finish recording', play:'Play with echo', retry:'Try again', restart:'New recording', next:'Next room', replay:'Play again', pause:'Pause',
     states:{survey:'Survey',record:'Recording',ready:'Route saved',play:'Playback',failed:'Try again',won:'Room cleared'},
-    survey:['Record a route. The first gap has a safe left bank. A fall restarts the campaign in room 1.',
+    survey:['Record a route. The first gap has a safe left bank. You have three retries in this room.',
       'Record yourself standing on the diamond plate. Your echo can hold the door for you.',
       'Record a run toward the gap. Catch your echo to jump, then slip past the moving hazard.'],
     recordHint:'Drag anywhere on the field to move. Lift to brake. Finish on safe ground.',
@@ -17,17 +20,21 @@ export const texts = {
     guide:['Drag anywhere on the playfield like a thumbstick. A longer drag makes the dot faster. Lift to brake.',
       'Record up to six seconds, including waits. Press Play. The solid dot is you. The ring repeats your route once.',
       'To jump, wait one second at spawn when recording, then run straight toward the gap and brake before the edge. During playback, go first and wait just short of the edge. Let your fast echo catch up.',
-      'A stationary ring can hold the diamond plate. A moving ring gives you its speed once per attempt. A fall or hazard hit, even while recording, restarts the campaign in room 1. Your best times stay saved.'],
+      'A stationary ring can hold the diamond plate. A moving ring gives you its speed once per attempt. You have three retries after your first attempt. A fourth fall or hazard hit in the same room returns you to room 1. Your best scores and times stay saved.',
+      'Scoring uses only the successful playback. The shortest verified route and fastest verified time for the room each contribute 500 points at target pace. A better run can exceed 1,000 points. Time spent recording, reading hints or pausing is excluded.'],
     quit:'Close game'
   },
   cs: {
+    scores:'Skóre',last:'Poslední jízda',noScores:'Dokonči kolo a tady uvidíš svůj první výsledek.',lastTry:'Zbývá poslední pokus v tomto kole.',
+    retries:'Opakování', retryHint:'Můžeš zkusit stejné kolo znovu.', retryRecord:'Znovu nahrát', pts:'b.',
+    route:'Trasa',time:'Čas',tiles:'polí',scoreLegend:'Tvoje jízda / cíl kola',total:'Součet osobních rekordů',
     tips:'Nápovědy', showTip:'Odhalit radu', startOver:'Začít znovu · 1. kolo',
     runEnded:'Nový průchod začíná v první místnosti. Rekordy máš uložené.',
-    genericSurvey:'Prohlédni si terén a nahraj trasu. Pád nebo zásah tě vrátí do první místnosti.',
+    genericSurvey:'Prohlédni si terén a nahraj trasu. Máš tři opravné pokusy na kolo.',
     genericPlay:'Dostaň se k majáku. Pokud chceš radu k tomuto kolu, otevři Nápovědy.', chapter:'Místnost', menu:'Místnosti', help:'Jak hrát', resume:'Pokračovat', back:'Zpět',
     record:'Nahrát trasu', finish:'Ukončit nahrávání', play:'Vyrazit s ozvěnou', retry:'Zkusit znovu', restart:'Nová nahrávka', next:'Další místnost', replay:'Hrát znovu', pause:'Pauza',
     states:{survey:'Průzkum',record:'Nahrávání',ready:'Trasa uložena',play:'Přehrávání',failed:'Další pokus',won:'Místnost splněna'},
-    survey:['Nahraj trasu. První průrva má vlevo bezpečný břeh. Po pádu začíná celý průchod od 1. kola.',
+    survey:['Nahraj trasu. První průrva má vlevo bezpečný břeh. Máš tři opravné pokusy.',
       'Nahraj, jak stojíš na desce s kosočtvercem. Ozvěna ti pak podrží dveře.',
       'Nahraj rozjezd k průrvě. Chyť ozvěnu, přeskoč mezeru a vyhni se pohyblivé překážce.'],
     recordHint:'Tažením kdekoli po ploše se rozjedeš. Zvednutím palce zabrzdíš. Skonči na pevné zemi.',
@@ -38,7 +45,8 @@ export const texts = {
     guide:['Polož palec kamkoli na herní plochu a táhni ve směru pohybu. Delší tah tečku zrychlí. Zvednutím palce zabrzdíš.',
       'Nahraj až šest sekund pohybu včetně čekání. Pak vyraz s ozvěnou. Plná tečka jsi ty. Kroužek jednou zopakuje tvou trasu.',
       'Pro první skok při nahrávání sekundu počkej, rozjeď se přímo k průrvě a zabrzdi před okrajem. Při přehrávání vyraz hned a čekej kousek před okrajem. Rychlá ozvěna tě dožene a vystřelí přes mezeru.',
-      'Stojící ozvěna umí podržet desku. Pohybující se ozvěna ti jednou za pokus předá rychlost. Pád nebo zásah i během nahrávání vrací celý průchod do 1. kola. Rekordy ti zůstanou.'],
+      'Stojící ozvěna umí podržet desku. Pohybující se ozvěna ti jednou za pokus předá rychlost. Po prvním pokusu máš tři opakování. Až čtvrtý pád nebo zásah ve stejném kole tě vrátí do první místnosti. Bodové i časové rekordy ti zůstanou.',
+      'Body se počítají z vítězné jízdy. Za vyrovnání nejkratší ověřené trasy dostaneš 500 bodů a za vyrovnání nejrychlejšího ověřeného času dalších 500. Lepší jízdou můžeš překonat 1 000 bodů. Nahrávání, nápověda a pauza se do času nepočítají.'],
     quit:'Zavřít hru'
   }
 };

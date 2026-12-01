@@ -31,11 +31,11 @@ test('thumb dead zone, saturation, direction and braking',()=>{
   const g=new Game();g.record();run(g,12,1,1);assert.ok(Math.abs(Math.hypot(g.dot.vx,g.dot.vy)-4)<1e-8);
   const old={...g.dot};run(g,12);assert.equal(g.dot.vx,0);assert.ok(Math.hypot(g.dot.x-old.x,g.dot.y-old.y)<.26);
 });
-test('recording timeout, exact waits, spawn immunity, disappearing echo and failed take disposal',()=>{
+test('recording timeout, exact waits, spawn immunity, disappearing echo and playback retry',()=>{
   const g=new Game();g.record();run(g,MAX_TICKS+10);
   assert.equal(g.mode,'ready');assert.equal(g.tape.length,MAX_TICKS);
   g.play();run(g,MAX_TICKS);assert.equal(g.echo,null);assert.equal(g.caught,false);
-  run(g,70,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,0);g.play();assert.equal(g.mode,'failed');
+  run(g,70,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,MAX_TICKS);g.play();assert.equal(g.mode,'play');assert.equal(g.tick,0);assert.equal(g.distance,0);
 });
 test('first room can be completed on foot and a failed recording clears the take',()=>{
   const g=new Game();g.record();run(g,90,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,0);
