@@ -2,7 +2,7 @@
 
 Catch My Echo is a portrait Android game played with one thumb. First, guide the dot through a room and record a short route. Then start again alongside its echo. A pause in the recording can hold a door open. Catch the echo during a fast run and it can carry you across a gap.
 
-This document describes the original 0.1 prototype. In 0.2 a gap or hazard hit during either recording or playback starts a new run in room 1. See the README for the campaign rules. The numbers below are starting values for a playtest. Distances use room tiles and durations use simulation time, so a larger screen or faster display gives the same reach.
+This document describes the original 0.1 prototype. The pilot grants three retries after the initial attempt in each room. A fourth failure offers a rewarded video or a campaign restart. See the README for the campaign rules. The numbers below are starting values for a playtest. Distances use room tiles and durations use simulation time, so a larger screen or faster display gives the same reach.
 
 ## Moving the dot
 

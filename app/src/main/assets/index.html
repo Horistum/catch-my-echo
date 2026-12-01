@@ -10,11 +10,11 @@
 <body>
 <main>
 <header class="brandbar"><span class="brandmark" aria-hidden="true"><i></i><b></b></span><strong>Catch My Echo</strong><button class="tips" id="tips"></button><button class="menu" id="menu" aria-label="Menu">☰</button></header>
-<section class="heading"><div><div class="eyebrow" id="chapter"></div><h1 id="roomName"></h1></div><button class="help" id="help" aria-label="Help">?</button></section>
+<section class="heading"><div><div class="eyebrow"><span id="chapter"></span><span id="retries"></span></div><h1 id="roomName"></h1></div><button class="help" id="help" aria-label="Help">?</button></section>
 <div class="board" id="board"><canvas aria-label="Playfield" id="field"></canvas></div>
 <div class="status"><span class="mode"><i id="lamp"></i><b id="mode"></b></span><div class="meter"><i id="meter"></i></div><span id="clock">0.0 s</span></div>
-<section class="console"><p id="hint" aria-live="polite"></p><div class="actions"><button class="primary" id="primary"></button><button class="secondary" id="secondary" hidden></button></div></section>
+<section class="console"><div id="result" hidden aria-live="polite"><strong id="points"></strong><b id="scoreBest"></b><span id="routeResult"></span><span id="paceResult"></span><button class="setting" id="signResult" hidden></button></div><p id="hint" aria-live="polite"></p><div class="actions"><button class="primary" id="primary"></button><button class="secondary" id="secondary" hidden></button></div></section>
 </main>
-<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="sheet"><div class="handle"></div><h2 id="dialogTitle"></h2><div id="dialogContent"></div><button class="primary" id="close"></button></section></div>
+<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="sheet"><div class="handle"></div><h2 id="dialogTitle" tabindex="-1"></h2><div id="dialogContent"></div><button class="primary" id="close"></button></section></div>
 <script type="module" src="ui.js"></script>
 </body></html>
