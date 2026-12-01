@@ -3,9 +3,11 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8'}).trim();
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let inspectState=async()=>'';
 async function until(read,description) {
   for(let i=0;i<100;i++){const value=await read();if(value)return value;await wait(150);}
-  throw Error('Timed out waiting for '+description);
+  const state=await inspectState().catch(()=>null);
+  throw Error('Timed out waiting for '+description+' '+JSON.stringify(state));
 }
 const pkg='com.horistum.catchmyecho';
 adb('install','-r','build/catch-my-echo-0.5.0-debug.apk');
@@ -42,6 +44,12 @@ try{
     if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   }
+  inspectState=()=>evaluate(`({
+    mode:document.querySelector('#mode')?.textContent,
+    clock:document.querySelector('#clock')?.textContent,
+    dialog:!document.querySelector('#veil')?.hidden && document.querySelector('#dialogTitle')?.textContent,
+    primary:document.querySelector('#primary')?.textContent
+  })`);
   const mode=()=>evaluate("document.querySelector('#mode')?.textContent");
   async function tapSelector(selector){
     const {x,y}=await evaluate("(()=>{const r=document.querySelector('"+selector+"');r.scrollIntoView({block:'nearest'});const box=r.getBoundingClientRect();return {x:box.x+box.width/2,y:box.y+box.height/2};})()");
@@ -49,6 +57,16 @@ try{
     await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   const tap=id=>tapSelector('#'+id);
+  async function playRecording(){
+    await until(()=>evaluate(`document.querySelector('#mode').textContent==='Route saved' ||
+      (document.querySelector('#mode').textContent==='Recording' &&
+       parseFloat(document.querySelector('#clock').textContent)>=.1 && !document.querySelector('#primary').disabled)`),
+      'recorded movement');
+    if(await mode()==='Recording')await tap('primary');
+    await until(async()=>['Route saved','Playback'].includes(await mode()),'sealed take');
+    if(await mode()==='Route saved')await tap('primary');
+    await until(async()=>await mode()==='Playback','playback');
+  }
   await until(async()=>await mode()==='Survey','first room');
   await tap('primary');await until(async()=>await mode()==='Recording','recording');
   const {x,y}=await evaluate("(()=>{const r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*.7};})()");
@@ -56,8 +74,7 @@ try{
   await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+45,y}]});
   await wait(220);
   await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await tap('primary');await until(async()=>await mode()==='Route saved','sealed take');
-  await tap('primary');await until(async()=>await mode()==='Playback','playback');
+  await playRecording();
   adb('shell','input','keyevent','KEYCODE_HOME');await wait(400);launch();
   await until(()=>evaluate("!document.querySelector('#veil').hidden"),'resume sheet');
   const clock=await evaluate("document.querySelector('#clock').textContent");await wait(300);
@@ -123,7 +140,7 @@ try{
   await until(async()=>(await saved()).bonusReady,'completed rewarded video');
   assert.equal((await saved()).used.pulse,3);assert.equal((await saved()).index,2);
   // A stationary recording and three ordinary touch drags clear room 3.
-  await tap('primary');await wait(250);await tap('primary');await tap('primary');
+  await tap('primary');await playRecording();
   await until(async()=>await mode()==='Playback','right bank playback');
   async function drag(dx,dy,ms){
     await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -147,7 +164,7 @@ try{
   await tap('close');
 
   // Take the left bank, using the outer walls as repeatable stopping points.
-  await tap('primary');await wait(200);await tap('primary');await tap('primary');
+  await tap('primary');await playRecording();
   await until(async()=>await mode()==='Playback','score run');
   async function move(key,ms){
     await cdp('Input.dispatchKeyEvent',{type:'keyDown',key,code:key});
