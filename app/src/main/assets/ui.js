@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {Game,DT,MAX_TICKS,stickVector} from './engine.js';
 import {rooms} from './rooms.js';
 import {texts} from './strings.js';

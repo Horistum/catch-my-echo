@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // All sweeps take displacements for the current interval and return a fraction of it.
 const EPS = 1e-9;
 export function contains(rect, p) {

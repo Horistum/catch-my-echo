@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {extraRooms} from './layouts.js';
 export const WIDTH = 8;
 export const HEIGHT = 9;

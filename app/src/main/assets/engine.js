@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import { WIDTH, HEIGHT, rooms, hazardPosition } from './rooms.js';
 import { contains, touchesRect, circleEntry, boxEntry, wallEntry } from './geometry.js';
 

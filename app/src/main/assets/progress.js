@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {roomScore} from './scoring.js';
 
 import {ScoreBook,savedResult,recordResult} from './players.js';

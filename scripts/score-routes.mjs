@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // Controller for replaying candidate scoring routes using the real 60 Hz engine.
 import {groundRoute} from './ground-route.mjs';
 import {Game} from '../app/src/main/assets/engine.js';

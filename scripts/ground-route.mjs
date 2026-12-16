@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // Shortest walking route on an eight-neighbour, quarter-tile grid. It supplies
 // alternative corridors to the full-physics optimizer; only winning replays count.
 import {RADIUS} from '../app/src/main/assets/engine.js';

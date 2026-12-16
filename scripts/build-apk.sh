@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Milan Kucera.
+# Horistum — All rights reserved.
+# SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 # Build the offline prototype with the stock Android SDK and a local debug key.
 set -euo pipefail
 cd "$(dirname "$0")/.."

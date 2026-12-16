@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {drawActor} from './props.js';
 
 // Keyframes use fractions of the scene duration and room tiles. The first and

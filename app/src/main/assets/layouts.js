@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // Rows run north to south. A/X are start/exit, # wall, ~ gap, P/D plate/door.
 // Arrows are spring pads, uppercase compass letters are gravity fields.
 // A star unveils the cracked wall (?) for the rest of this take.

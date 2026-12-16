@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 export function normalizeNickname(value) {
   if(typeof value !== 'string') return '';
   const name=value.normalize('NFKC').trim().replace(/ +/g,' ');

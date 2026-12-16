@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // The ending uses its own clock and draws in room coordinates. Nothing here
 // advances a game tick or changes the live dot, recording, or saved result.
 import {oval,curve,sparkle,hero} from './cast.js';

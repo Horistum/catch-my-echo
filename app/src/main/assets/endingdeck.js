@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {endings} from './endings.js';
 
 // Keep the last half-deck off limits even across the shuffle boundary.

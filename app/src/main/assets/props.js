@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import {hero,oval,curve,sparkle} from './cast.js';
 
 const ink='#272b38', cream='#fff1be', gold='#ffc56d', red='#ef887b', mint='#abdfbe', blue='#91cde2', purple='#c6b5f9', wood='#cf9875';

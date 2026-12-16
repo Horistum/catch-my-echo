@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Milan Kucera. */
+/* Horistum — All rights reserved. */
+/* SPDX-License-Identifier: LicenseRef-Horistum-Proprietary */
+
 :root{color-scheme:dark;--bg:#101119;--paper:#f1f2e9;--muted:#a6a9bb;--line:#343645;--lime:#dcfa87;--violet:#b2a1f4;font-family:Roboto,"Arial",sans-serif;background:var(--bg);color:var(--paper)}
 *{box-sizing:border-box}
 body{margin:0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
