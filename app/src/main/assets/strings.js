@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 export const texts = {
   en: {
     nickname:'Nickname',guest:'Guest',nicknameRules:'Use 1–20 characters. Start with a letter or number. Spaces, dots, dashes and underscores are allowed.',

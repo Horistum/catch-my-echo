@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 const lime='#dcfa87', coral='#ff9d90', ink='#252a36';
 const tau=2*Math.PI;
 export function oval(c,x,y,rx,ry,fill) {

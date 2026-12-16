@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rooms} from '../app/src/main/assets/rooms.js';

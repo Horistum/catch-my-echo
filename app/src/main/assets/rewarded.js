@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // The APK contains a short house ad. A local blob provides seekable media in the
 // WebView, including devices whose asset response does not implement byte ranges.
 export function playPilotAd(video,{onProgress,onComplete,onError}) {

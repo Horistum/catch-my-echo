@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Milan Kucera.
+// Horistum — All rights reserved.
+// SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
 // Exercise the installed APK through its debug WebView and Android lifecycle.
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';

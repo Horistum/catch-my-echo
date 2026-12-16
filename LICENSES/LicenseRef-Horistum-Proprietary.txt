@@ -1,0 +1,19 @@
+Catch My Echo
+Copyright (c) 2026 Milan Kucera.
+Horistum — All rights reserved.
+SPDX-License-Identifier: LicenseRef-Horistum-Proprietary
+
+All rights reserved by the respective rights holders.
+
+This notice grants no license to the original source code, documentation,
+level designs, artwork, animations or other game content. Copying, modifying
+or distributing these materials requires permission from the relevant rights
+holders unless applicable law or an existing license or permission allows it.
+
+All previously granted rights remain in effect under their original terms,
+including any permission to download, install or play a distributed build.
+This notice does not limit rights under the applicable hosting platform's
+terms, including the right to view and fork a public repository on GitHub.
+
+Third-party materials and separately licensed components remain subject
+to their respective terms.
