@@ -31,18 +31,18 @@ test('thumb dead zone, saturation, direction and braking',()=>{
   const g=new Game();g.record();run(g,12,1,1);assert.ok(Math.abs(Math.hypot(g.dot.vx,g.dot.vy)-4)<1e-8);
   const old={...g.dot};run(g,12);assert.equal(g.dot.vx,0);assert.ok(Math.hypot(g.dot.x-old.x,g.dot.y-old.y)<.26);
 });
-test('recording timeout, exact waits, spawn immunity, disappearing echo and failed take disposal',()=>{
+test('recording timeout, exact waits, spawn immunity, disappearing echo and playback retry',()=>{
   const g=new Game();g.record();run(g,MAX_TICKS+10);
   assert.equal(g.mode,'ready');assert.equal(g.tape.length,MAX_TICKS);
   g.play();run(g,MAX_TICKS);assert.equal(g.echo,null);assert.equal(g.caught,false);
-  run(g,70,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,0);g.play();assert.equal(g.mode,'failed');
+  run(g,70,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,MAX_TICKS);g.play();assert.equal(g.mode,'play');assert.equal(g.tick,0);assert.equal(g.distance,0);
 });
 test('first room can be completed on foot and a failed recording clears the take',()=>{
   const g=new Game();g.record();run(g,90,0,-1);assert.equal(g.mode,'failed');assert.equal(g.tape.length,0);
   g.record();run(g,1);g.finish();g.play();
   moveTo(g,.8,7.45);moveTo(g,.8,1.25);moveTo(g,4.6,1.25);assert.equal(g.mode,'won');
 });
-test('recorded input solves the gap shortcut and the final room',()=>{
+test('recorded input solves the optional echo shortcuts in rooms one and three',()=>{
   for(const room of [rooms[0],rooms[2]]){
     const g=new Game(room);jumpTake(g);
     if(room.hazards.length){
@@ -50,6 +50,28 @@ test('recorded input solves the gap shortcut and the final room',()=>{
       moveTo(g,.55,3.77);moveTo(g,.55,1.25);
     }
     moveTo(g,4.6,1.25);assert.equal(g.mode,'won');
+  }
+});
+test('room three can be walked with an idle recording across patrol phases and imprecise thumb drags',()=>{
+  const room=rooms.find(room=>room.id==='pulse');
+  const cycle=Math.round(room.hazards[0].period/DT);
+  for(const drag of [23,32,55]){
+    const across=stickVector(drag,0);
+    for(const sideways of [1.35,2.1,3.8]){
+      for(const drift of [-.07,0,.07]){
+        const up=stickVector(drag*drift,-drag);
+        for(let delay=0;delay<cycle;delay+=12){
+          const g=new Game(room);g.record();run(g,20);g.finish();g.play();
+          run(g,Math.round(sideways/(4*across.x*DT)),across.x,0);
+          run(g,delay+15);
+          run(g,Math.ceil(8/(-4*up.y*DT)),up.x,up.y);
+          run(g,20);
+          run(g,Math.ceil(5/(4*across.x*DT)),-across.x,0);
+          assert.equal(g.mode,'won',JSON.stringify({drag,sideways,drift,delay}));
+          assert.equal(g.caught,false);
+        }
+      }
+    }
   }
 });
 test('a recorded wait opens the linked door and it closes after the echo disappears',()=>{

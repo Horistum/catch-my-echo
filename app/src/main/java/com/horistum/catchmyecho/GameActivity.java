@@ -26,6 +26,8 @@ public final class GameActivity extends Activity {
         view.setBackgroundColor(Color.rgb(16, 17, 25));
         view.getSettings().setJavaScriptEnabled(true);
         view.getSettings().setDomStorageEnabled(true);
+        // Playback starts after the player selects the ad and its local bytes arrive.
+        view.getSettings().setMediaPlaybackRequiresUserGesture(false);
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setAllowContentAccess(false);
         view.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
@@ -51,6 +53,11 @@ public final class GameActivity extends Activity {
             String url = request.getUrl().toString();
             if (url.startsWith(ORIGIN)) {
                 String name = url.substring(ORIGIN.length());
+                if (name.equals("pilot.webm")) {
+                    try {
+                        return new WebResourceResponse("video/webm", null, getAssets().open(name));
+                    } catch (IOException missing) { /* Fall through to the local 404. */ }
+                }
                 if (name.matches("[a-z]+\\.(html|js|css)")) {
                     String ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
                     String mime = ext.equals("js") ? "text/javascript" : "text/" + ext;
